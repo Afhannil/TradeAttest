@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { signPrimusRequest } from "@/lib/primusServer";
 
 export const runtime = "nodejs";
-
-function normalizeHexPrivateKey(raw: string): string {
-  const trimmed = raw.trim();
-  if (/^0x[a-fA-F0-9]{1,63}$/.test(trimmed)) {
-    return `0x${trimmed.slice(2).padStart(64, "0")}`;
-  }
-  if (/^[a-fA-F0-9]{1,64}$/.test(trimmed)) {
-    return `0x${trimmed.padStart(64, "0")}`;
-  }
-  return trimmed;
-}
 
 export async function POST(req: NextRequest) {
   try {
@@ -52,12 +42,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const appSecret = normalizeHexPrivateKey(rawSecret);
-
-    const { PrimusZKTLS } = await import("@primuslabs/zktls-js-sdk");
-    const primusZKTLS = new PrimusZKTLS();
-    await primusZKTLS.init(appId, appSecret);
-    const signResult = await primusZKTLS.sign(signParams);
+    const signResult = await signPrimusRequest(signParams, rawSecret);
 
     return NextResponse.json({
       signResult,

@@ -7,5 +7,6 @@ out/
 .data/
 .vercel/
 AGENTS.md
+*.tsbuildinfo
 *.log
 .DS_Store

@@ -6,6 +6,7 @@ import {
   savePassport,
   signPassportReceipt,
 } from "@/lib/passportStore";
+import { verifyPrimusAttestationSignature } from "@/lib/primusServer";
 import type { PrimusAttestation, PrivacyMode, VerifiedPassport } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -93,16 +94,14 @@ export async function POST(req: NextRequest) {
     const ageMs = Math.max(0, Date.now() - attestation.timestamp);
     const isFresh = ageMs <= MAX_ATTESTATION_AGE_MS;
 
-    // Run real Primus zkTLS SDK signature verification
+    // Run cryptographic Primus attestor ECDSA signature verification
     let signatureVerified = false;
     let sdkError: string | null = null;
     try {
-      const { PrimusZKTLS } = await import("@primuslabs/zktls-js-sdk");
-      const primusZKTLS = new PrimusZKTLS();
-      const result = await primusZKTLS.verifyAttestation(attestation);
-      signatureVerified = result === true;
+      const check = verifyPrimusAttestationSignature(attestation);
+      signatureVerified = check.valid;
     } catch (err) {
-      sdkError = err instanceof Error ? err.message : "SDK verification failed";
+      sdkError = err instanceof Error ? err.message : "Signature verification failed";
       signatureVerified = false;
     }
 

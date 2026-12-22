@@ -1,5 +1,7 @@
 # TradeAttest
 
+Live Application: https://tradeattest-six.vercel.app
+
 TradeAttest lets crypto traders prove their exchange trading volume and asset tiers from platforms like Binance, OKX, and Bybit without sharing API keys, screenshots, or exact balances. Using Primus zkTLS with server side signing and privacy threshold conditions, traders generate verifiable credentials directly from their browser session. Counterparties like OTC desks, prop firms, and communities can check any proof independently through a shareable link or on chain with our Solidity verifier contract.
 
 ## Architecture
